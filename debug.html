@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MiniLaniakeaDash Debug</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@300;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.plot.ly/plotly-2.29.1.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #f3f0eb;
+      --panel: #fdfbf8;
+      --ink: #1b1b1d;
+      --muted: #6b5f57;
+      --accent: #e07a5f;
+      --stroke: rgba(27, 27, 29, 0.12);
+      --radius: 16px;
+      --shadow: 0 16px 32px rgba(27, 27, 29, 0.08);
+      --font-display: "Fraunces", serif;
+      --font-body: "Space Grotesk", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #f6d9c5 0%, #f3f0eb 40%, #ede7df 100%);
+      font-family: var(--font-body);
+      color: var(--ink);
+    }
+    .shell { max-width: 1500px; margin: 0 auto; padding: 28px; }
+    .header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+    }
+    .title { font-family: var(--font-display); font-size: 32px; }
+    .subtitle { color: var(--muted); margin-top: 4px; }
+    .pill { background: #3d405b; color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 13px; }
+    .main { display: grid; grid-template-columns: 1.1fr 1.4fr 2fr; gap: 20px; align-items: start; }
+    .panel {
+      background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow);
+      border: 1px solid var(--stroke); padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      min-height: 520px;
+    }
+    .panel h2 { margin: 0; font-size: 18px; }
+    .field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .field input, .field select, .dataset-name {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--stroke); background: #fff;
+      font-size: 14px; text-transform: none; color: var(--ink);
+    }
+    .dataset-name { display: flex; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .button-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button { border: 1px solid var(--stroke); background: transparent; border-radius: 999px; padding: 8px 12px; cursor: pointer; font-size: 12px; color: var(--muted); }
+    button.primary { background: var(--accent); color: #fff; border: none; padding: 10px 14px; }
+    .filter-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start; padding: 10px; border-radius: 12px; border: 1px dashed rgba(61, 64, 91, 0.16); background: #fff; margin-top: 8px; }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { background: #fff; border: 1px solid var(--stroke); padding: 4px 8px; border-radius: 999px; font-size: 12px; display: flex; gap: 6px; align-items: center; }
+    .filter-range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .plot-area { flex: 2; min-height: 360px; background: #f8f4ef; border-radius: 14px; border: 1px dashed rgba(61,64,91,0.2); display: flex; align-items: center; justify-content: center; padding: 8px; }
+    .plot-history { border: 1px solid var(--stroke); border-radius: 12px; padding: 10px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
+    .history-item { padding: 8px 10px; border-radius: 10px; background: #f6f2ec; font-size: 13px; cursor: pointer; }
+    .history-item.active { border: 1px solid var(--accent); background: rgba(224,122,95,0.1); }
+    @media (max-width: 1200px) { .main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="header">
+      <div>
+        <div class="title">MiniLaniakeaDash Debug</div>
+        <div class="subtitle">Standalone file loader + filters + plot</div>
+      </div>
+      <div class="pill" id="status">Ready</div>
+    </div>
+
+    <div class="main">
+      <section class="panel">
+        <h2>Data filter</h2>
+        <div class="field">
+          <span>Load CSV</span>
+          <input id="csv-file" type="file" accept=".csv" multiple />
+        </div>
+        <div class="field">
+          <span>Dataset</span>
+          <select id="dataset-select">
+            <option value="">No files loaded</option>
+          </select>
+        </div>
+        <div class="field">
+          <span>Filters</span>
+          <div class="button-row">
+            <button id="add-filter">Add filter</button>
+            <span style="color: var(--muted); font-size: 12px; align-self:center;">Up to 10</span>
+          </div>
+          <div id="filters-container"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Plot config</h2>
+        <div class="grid-2">
+          <label class="field">
+            <span>Plot type</span>
+            <select id="plot-type">
+              <option value="scatter">XY plot</option>
+              <option value="bar">Bar</option>
+              <option value="box">Boxplot</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Plot title</span>
+            <input id="plot-title" type="text" value="auto" />
+          </label>
+        </div>
+        <div class="grid-3">
+          <label class="field">
+            <span>X</span>
+            <select id="x-field"></select>
+          </label>
+          <label class="field">
+            <span>Y</span>
+            <select id="y-field"></select>
+          </label>
+          <label class="field">
+            <span>Plot by</span>
+            <select id="plot-by"></select>
+          </label>
+        </div>
+        <div class="grid-3">
+          <label class="field">
+            <span>Color by</span>
+            <select id="color-by"></select>
+          </label>
+          <label class="field">
+            <span>Symbol by</span>
+            <select id="symbol-by"></select>
+          </label>
+          <label class="field">
+            <span>Generate</span>
+            <button class="primary" id="plot-button">Plot</button>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Plot output</h2>
+        <div class="plot-area" id="plot-area">
+          <div>No plots yet</div>
+        </div>
+        <div class="plot-history" id="plot-history"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      datasets: {},
+      datasetOrder: [],
+      dataset: [],
+      fields: { numeric: [], categorical: [] },
+      plots: [],
+      activePlot: null
+    };
+
+    const el = {
+      file: document.getElementById('csv-file'),
+      datasetSelect: document.getElementById('dataset-select'),
+      status: document.getElementById('status'),
+      filtersContainer: document.getElementById('filters-container'),
+      addFilter: document.getElementById('add-filter'),
+      plotType: document.getElementById('plot-type'),
+      plotTitle: document.getElementById('plot-title'),
+      xField: document.getElementById('x-field'),
+      yField: document.getElementById('y-field'),
+      plotBy: document.getElementById('plot-by'),
+      colorBy: document.getElementById('color-by'),
+      symbolBy: document.getElementById('symbol-by'),
+      plotButton: document.getElementById('plot-button'),
+      plotArea: document.getElementById('plot-area'),
+      plotHistory: document.getElementById('plot-history')
+    };
+
+    function parseCsv(text) {
+      const cleaned = text.replace(/^\uFEFF/, '').trim();
+      const lines = cleaned ? cleaned.split(/\r?\n/) : [];
+      if (!lines.length) return [];
+      const headers = lines[0].split(',').map((h) => h.trim());
+      return lines.slice(1).filter(Boolean).map((line) => {
+        const values = line.split(',').map((v) => v.trim());
+        const row = {};
+        headers.forEach((header, index) => {
+          row[header] = values[index] ?? '';
+        });
+        return row;
+      });
+    }
+
+    function inferFields(data) {
+      if (!data.length) return { numeric: [], categorical: [] };
+      const keys = Object.keys(data[0]);
+      const numeric = [];
+      const categorical = [];
+      keys.forEach((key) => {
+        const allNumeric = data.every((row) => row[key] !== '' && Number.isFinite(Number(row[key])));
+        if (allNumeric) numeric.push(key); else categorical.push(key);
+      });
+      return { numeric, categorical };
+    }
+
+    function setDataset(data) {
+      state.dataset = data.map((row) => ({ ...row }));
+      state.fields = inferFields(state.dataset);
+      buildSelect(el.xField, state.fields.numeric);
+      buildSelect(el.yField, state.fields.numeric);
+      buildSelect(el.plotBy, state.fields.categorical, true);
+      buildSelect(el.colorBy, state.fields.categorical, true);
+      buildSelect(el.symbolBy, state.fields.categorical, true);
+      el.xField.value = state.fields.numeric[0] || '';
+      el.yField.value = state.fields.numeric[1] || state.fields.numeric[0] || '';
+      rebuildFilters();
+    }
+
+    function buildSelect(select, values, includeNone = false) {
+      select.innerHTML = '';
+      if (includeNone) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'None';
+        select.appendChild(opt);
+      }
+      values.forEach((value) => {
+        const opt = document.createElement('option');
+        opt.value = value;
+        opt.textContent = value;
+        select.appendChild(opt);
+      });
+    }
+
+    function buildChips(container, values) {
+      container.innerHTML = '';
+      values.forEach((value) => {
+        const label = document.createElement('label');
+        label.className = 'chip';
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.value = value;
+        input.checked = true;
+        label.appendChild(input);
+        const span = document.createElement('span');
+        span.textContent = value;
+        label.appendChild(span);
+        container.appendChild(label);
+      });
+    }
+
+    function addFilterRow() {
+      if (el.filtersContainer.children.length >= 10) return;
+      const row = document.createElement('div');
+      row.className = 'filter-row';
+
+      const fieldWrap = document.createElement('div');
+      const select = document.createElement('select');
+      buildSelect(select, [...state.fields.categorical, ...state.fields.numeric], true);
+      const chips = document.createElement('div');
+      chips.className = 'chip-group';
+      const range = document.createElement('div');
+      range.className = 'filter-range';
+      const minInput = document.createElement('input');
+      minInput.type = 'number';
+      minInput.placeholder = 'min';
+      const maxInput = document.createElement('input');
+      maxInput.type = 'number';
+      maxInput.placeholder = 'max';
+      range.appendChild(minInput);
+      range.appendChild(maxInput);
+
+      fieldWrap.appendChild(select);
+      fieldWrap.appendChild(chips);
+      fieldWrap.appendChild(range);
+
+      const remove = document.createElement('button');
+      remove.textContent = 'Remove';
+      row.appendChild(fieldWrap);
+      row.appendChild(remove);
+      el.filtersContainer.appendChild(row);
+
+      const refresh = () => {
+        const field = select.value;
+        const isNumeric = state.fields.numeric.includes(field);
+        chips.style.display = isNumeric ? 'none' : 'flex';
+        range.style.display = isNumeric ? 'grid' : 'none';
+        if (!field || isNumeric) return;
+        buildChips(chips, uniqueValues(state.dataset, field));
+      };
+      select.addEventListener('change', refresh);
+      remove.addEventListener('click', () => row.remove());
+      refresh();
+    }
+
+    function rebuildFilters() {
+      el.filtersContainer.innerHTML = '';
+      const count = Math.min(2, state.fields.categorical.length);
+      for (let i = 0; i < count; i += 1) {
+        addFilterRow();
+      }
+    }
+
+    function readFilters() {
+      const rows = Array.from(el.filtersContainer.querySelectorAll('.filter-row'));
+      return rows.map((row) => {
+        const field = row.querySelector('select').value;
+        if (!field) return null;
+        if (state.fields.numeric.includes(field)) {
+          const min = row.querySelector('input[placeholder="min"]').value;
+          const max = row.querySelector('input[placeholder="max"]').value;
+          return { field, type: 'numeric', min: min === '' ? null : Number(min), max: max === '' ? null : Number(max) };
+        }
+        const values = Array.from(row.querySelectorAll('input[type="checkbox"]'))
+          .filter((input) => input.checked)
+          .map((input) => input.value);
+        return { field, type: 'categorical', values };
+      }).filter(Boolean);
+    }
+
+    function applyFilters(data, filters) {
+      return data.filter((row) => {
+        for (const filter of filters) {
+          if (filter.type === 'numeric') {
+            const value = Number(row[filter.field]);
+            if (Number.isNaN(value)) return false;
+            if (filter.min !== null && value < filter.min) return false;
+            if (filter.max !== null && value > filter.max) return false;
+          } else {
+            if (!filter.values.includes(String(row[filter.field]))) return false;
+          }
+        }
+        return true;
+      });
+    }
+
+    function uniqueValues(data, key) {
+      return Array.from(new Set(data.map((row) => row[key])));
+    }
+
+    function buildPlot() {
+      const filters = readFilters();
+      const filtered = applyFilters(state.dataset, filters);
+      const type = el.plotType.value;
+      const xField = el.xField.value;
+      const yField = el.yField.value;
+      const groupField = el.plotBy.value || el.colorBy.value || '';
+
+      const traces = [];
+      if (type === 'scatter') {
+        const groups = groupField ? uniqueValues(filtered, groupField) : ['All'];
+        groups.forEach((g) => {
+          const subset = groupField ? filtered.filter((row) => row[groupField] === g) : filtered;
+          traces.push({
+            type: 'scatter',
+            mode: 'markers',
+            name: String(g),
+            x: subset.map((row) => Number(row[xField])),
+            y: subset.map((row) => Number(row[yField]))
+          });
+        });
+      }
+      if (type === 'bar') {
+        const groups = groupField ? uniqueValues(filtered, groupField) : ['All'];
+        groups.forEach((g) => {
+          const subset = groupField ? filtered.filter((row) => row[groupField] === g) : filtered;
+          const labels = uniqueValues(subset, xField);
+          const values = labels.map((label) => {
+            const arr = subset.filter((row) => row[xField] === label).map((row) => Number(row[yField]));
+            const sum = arr.reduce((a, b) => a + b, 0);
+            return arr.length ? sum / arr.length : 0;
+          });
+          traces.push({ type: 'bar', name: String(g), x: labels, y: values });
+        });
+      }
+      if (type === 'box') {
+        const groups = groupField ? uniqueValues(filtered, groupField) : ['All'];
+        groups.forEach((g) => {
+          const subset = groupField ? filtered.filter((row) => row[groupField] === g) : filtered;
+          traces.push({
+            type: 'box',
+            name: String(g),
+            y: subset.map((row) => Number(row[yField])),
+            x: subset.map((row) => row[xField])
+          });
+        });
+      }
+
+      const title = el.plotTitle.value === 'auto' ? `${yField} vs ${xField}` : el.plotTitle.value;
+      Plotly.newPlot(el.plotArea, traces, { title, paper_bgcolor: '#f8f4ef', plot_bgcolor: '#f8f4ef' }, { responsive: true });
+
+      const plotItem = { id: `p-${Date.now()}`, title };
+      state.plots.unshift(plotItem);
+      renderHistory(plotItem.id);
+    }
+
+    function renderHistory(activeId) {
+      el.plotHistory.innerHTML = '';
+      state.plots.forEach((plot) => {
+        const item = document.createElement('div');
+        item.className = 'history-item' + (plot.id === activeId ? ' active' : '');
+        item.textContent = plot.title;
+        el.plotHistory.appendChild(item);
+      });
+    }
+
+    el.file.addEventListener('change', () => {
+      const files = el.file.files ? Array.from(el.file.files) : [];
+      if (!files.length) return;
+      const readers = files.map((file) => new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (event) => resolve({ file, text: String(event.target.result || '') });
+        reader.readAsText(file);
+      }));
+      Promise.all(readers).then((results) => {
+        results.forEach(({ file, text }) => {
+          state.datasets[file.name] = parseCsv(text);
+          if (!state.datasetOrder.includes(file.name)) state.datasetOrder.push(file.name);
+        });
+        el.datasetSelect.innerHTML = '';
+        state.datasetOrder.forEach((key) => {
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = key;
+          el.datasetSelect.appendChild(opt);
+        });
+        const selected = files[files.length - 1].name;
+        el.datasetSelect.value = selected;
+        state.dataset = state.datasets[selected] || [];
+        setDataset(state.dataset);
+        el.status.textContent = `Loaded ${state.datasetOrder.length} file(s)`;
+        el.file.value = '';
+      });
+    });
+
+    el.datasetSelect.addEventListener('change', () => {
+      const key = el.datasetSelect.value;
+      state.dataset = state.datasets[key] || [];
+      setDataset(state.dataset);
+    });
+
+    el.addFilter.addEventListener('click', addFilterRow);
+    el.plotButton.addEventListener('click', buildPlot);
+  </script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+country,gender,height_cm,weight_kg,continent,race,?????
+China,Male,172,68,Asia,East Asian,??-??
+China,Female,160,55,Asia,East Asian,??-??
+Japan,Male,171,66,Asia,East Asian,??-??
+Japan,Female,158,52,Asia,East Asian,??-??
+South Korea,Male,174,70,Asia,East Asian,??-??
+South Korea,Female,162,54,Asia,East Asian,??-??
+India,Male,169,65,Asia,South Asian,??-??
+India,Female,157,54,Asia,South Asian,??-??
+Vietnam,Male,168,62,Asia,Southeast Asian,???-??
+Vietnam,Female,156,50,Asia,Southeast Asian,???-??
+United States,Male,177,82,North America,White,??-???
+United States,Female,164,70,North America,White,??-???
+Canada,Male,178,80,North America,White,??-???
+Canada,Female,165,68,North America,White,??-???
+Mexico,Male,170,74,North America,Latino,??-???
+Mexico,Female,158,64,North America,Latino,??-???
+Brazil,Male,173,76,South America,Latino,??-???
+Brazil,Female,161,66,South America,Latino,??-???
+Argentina,Male,175,78,South America,White,??-???
+Argentina,Female,162,66,South America,White,??-???
+United Kingdom,Male,176,78,Europe,White,??-??
+United Kingdom,Female,163,66,Europe,White,??-??
+France,Male,175,77,Europe,White,??-??
+France,Female,162,65,Europe,White,??-??
+Germany,Male,178,80,Europe,White,??-??
+Germany,Female,165,68,Europe,White,??-??
+Nigeria,Male,174,73,Africa,Black,??-??
+Nigeria,Female,163,65,Africa,Black,??-??
+Egypt,Male,173,77,Africa,Arab,??-??
+Egypt,Female,161,68,Africa,Arab,??-??
+South Africa,Male,175,79,Africa,Black,??-??
+South Africa,Female,162,69,Africa,Black,??-??
+Australia,Male,179,83,Oceania,White,???-???
+Australia,Female,166,70,Oceania,White,???-???
+New Zealand,Male,178,82,Oceania,White,???-???
+New Zealand,Female,165,69,Oceania,White,???-???

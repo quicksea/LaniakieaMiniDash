@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MiniLaniakeaDash</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@300;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.plot.ly/plotly-2.29.1.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <div class="app-title">MiniLaniakeaDash</div>
+        <div class="app-subtitle">Interactive data visualization studio</div>
+      </div>
+      <div class="status-pill" id="status-pill">Ready</div>
+    </header>
+
+    <main class="app-main">
+      <section class="panel panel-filter">
+        <div class="panel-header">
+          <h2>Data filter</h2>
+          <div class="panel-header-actions">
+            <span class="panel-hint">Slice the dataset</span>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div class="field">
+            <span>Filter config</span>
+            <div class="button-row">
+              <button class="ghost" id="save-filters">Save filters</button>
+              <button class="ghost" id="load-filters">Load filters</button>
+              <input id="load-filters-file" type="file" accept=".json" hidden />
+            </div>
+          </div>
+          <label class="field">
+            <span>Dataset</span>
+            <div class="dataset-name" id="dataset-name">No file loaded</div>
+          </label>
+
+          <label class="field">
+            <span>Load CSV</span>
+            <input id="csv-file" type="file" accept=".csv" multiple />
+          </label>
+
+          <div class="field">
+            <span>Filters</span>
+            <div class="filter-toolbar">
+              <button class="ghost" id="add-filter">Add filter</button>
+              <span class="panel-hint">Up to 10</span>
+            </div>
+            <div id="filters-container"></div>
+          </div>
+
+          <div class="field">
+            <span>X range</span>
+            <div class="range-row">
+              <input type="number" id="filter-x-min" placeholder="min" />
+              <input type="number" id="filter-x-max" placeholder="max" />
+            </div>
+          </div>
+
+          <div class="field">
+            <span>Y range</span>
+            <div class="range-row">
+              <input type="number" id="filter-y-min" placeholder="min" />
+              <input type="number" id="filter-y-max" placeholder="max" />
+            </div>
+          </div>
+
+          <div class="field">
+            <span>Apply presets</span>
+            <div class="button-row">
+              <button class="ghost" id="preset-weekend">Weekend focus</button>
+              <button class="ghost" id="preset-outliers">Outliers</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel panel-config">
+        <div class="panel-header">
+          <h2>Plot config</h2>
+          <span class="panel-hint">Design your view</span>
+        </div>
+
+        <div class="panel-body">
+          <div class="field">
+            <span>Plot config</span>
+            <div class="button-row">
+              <button class="ghost" id="save-plot">Save plot</button>
+              <button class="ghost" id="load-plot">Load plot</button>
+              <input id="load-plot-file" type="file" accept=".json" hidden />
+            </div>
+          </div>
+          <div class="grid-2">
+            <label class="field">
+              <span>Plot type</span>
+              <select id="plot-type">
+                <option value="scatter">XY plot</option>
+                <option value="bar">Bar</option>
+                <option value="qq">Normal quantile</option>
+                <option value="box">Boxplot</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Plot title</span>
+              <input id="plot-title" type="text" value="auto" />
+            </label>
+          </div>
+
+          <div class="grid-3">
+            <label class="field">
+              <span>X</span>
+              <select id="x-field"></select>
+            </label>
+            <label class="field">
+              <span>Y</span>
+              <select id="y-field"></select>
+            </label>
+            <label class="field">
+              <span>Plot by</span>
+              <select id="plot-by"></select>
+            </label>
+          </div>
+
+          <div class="grid-3">
+            <label class="field">
+              <span>Color by</span>
+              <select id="color-by"></select>
+            </label>
+            <label class="field">
+              <span>Symbol by</span>
+              <select id="symbol-by"></select>
+            </label>
+            <label class="field">
+              <span>Symbol scheme</span>
+              <select id="symbol-scheme">
+                <option value="solid">Solid</option>
+                <option value="hollow">Hollow</option>
+                <option value="paired">Paired</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid-3">
+            <label class="field">
+              <span>Color scheme</span>
+              <select id="color-scheme">
+                <option value="aurora">Aurora</option>
+                <option value="ember">Ember</option>
+                <option value="marine">Marine</option>
+                <option value="forest">Forest</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Symbol size</span>
+              <input id="symbol-size" type="number" min="4" max="28" value="10" />
+            </label>
+            <label class="field">
+              <span>Line width</span>
+              <input id="line-width" type="number" min="1" max="6" value="2" />
+            </label>
+          </div>
+
+          <div class="grid-3">
+            <label class="field">
+              <span>Line type</span>
+              <select id="line-type">
+                <option value="solid">Solid</option>
+                <option value="dash">Dash</option>
+                <option value="dot">Dot</option>
+                <option value="dashdot">Dash dot</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Connect lines</span>
+              <select id="connect-lines">
+                <option value="off">Off</option>
+                <option value="on">On</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Connect sequence</span>
+              <select id="connect-seq">
+                <option value="x">X small → large</option>
+                <option value="y">Y small → large</option>
+                <option value="table">Table order</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Fit line</span>
+              <select id="fit-line">
+                <option value="off">Off</option>
+                <option value="on">On</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Fit line width</span>
+              <input id="fit-line-width" type="number" min="1" max="6" value="1" />
+            </label>
+            <label class="field">
+              <span>Summary table</span>
+              <select id="fit-report">
+                <option value="off">Off</option>
+                <option value="on">On</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Bar statistic</span>
+              <select id="bar-stat">
+                <option value="mean">Mean</option>
+                <option value="median">Median</option>
+                <option value="sum">Sum</option>
+                <option value="count">Count</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Bar mode</span>
+              <select id="bar-stack">
+                <option value="group">Grouped</option>
+                <option value="stack">Stacked</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Box connect</span>
+              <select id="box-connect">
+                <option value="off">Off</option>
+                <option value="median">Median</option>
+                <option value="mean">Mean</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Axis labels</span>
+              <input id="axis-labels" type="text" placeholder="X label / Y label" />
+            </label>
+          </div>
+
+          <div class="grid-3">
+            <label class="field">
+              <span>Ticks</span>
+              <input id="ticks" type="number" min="3" max="12" value="5" />
+            </label>
+            <label class="field">
+              <span>Minor ticks</span>
+              <input id="minor-ticks" type="number" min="0" max="6" value="2" />
+            </label>
+            <label class="field">
+              <span>Subplot row by</span>
+              <select id="row-by"></select>
+            </label>
+          </div>
+
+          <div class="grid-3">
+            <label class="field">
+              <span>Subplot column by</span>
+              <select id="col-by"></select>
+            </label>
+            <label class="field">
+              <span>Linked axes</span>
+              <select id="link-axes">
+                <option value="both">Linked XY</option>
+                <option value="x">Linked X</option>
+                <option value="y">Linked Y</option>
+                <option value="none">None</option>
+              </select>
+            </label>
+            <div class="field action-field">
+              <span>Generate</span>
+              <button id="plot-button" class="primary">Plot</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel panel-output">
+        <div class="panel-header">
+          <h2>Plot output</h2>
+          <div class="output-actions">
+            <span class="panel-hint" id="plot-count">0 plots</span>
+            <button class="ghost" id="toggle-full">Expand</button>
+          </div>
+        </div>
+
+        <div class="panel-body output-body">
+          <div class="plot-area" id="plot-area">
+            <div class="plot-placeholder">
+              <div class="placeholder-title">No plots yet</div>
+              <p>Create a plot configuration and hit Plot to start.</p>
+            </div>
+          </div>
+          <div class="fit-report hidden" id="fit-report-table"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

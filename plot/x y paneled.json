@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "config": {
+    "plotType": "scatter",
+    "plotTitle": "auto",
+    "xField": "vt_v",
+    "yField": "leakage_na",
+    "plotBy": "process",
+    "colorBy": "__plotby__",
+    "symbolBy": "process",
+    "symbolScheme": "hollow",
+    "colorScheme": "ember",
+    "symbolSize": "3",
+    "lineWidth": "6",
+    "lineType": "solid",
+    "connectLines": "off",
+    "connectSeq": "x",
+    "fitLine": "on",
+    "fitLineWidth": "3",
+    "fitReport": "on",
+    "linkAxes": "both",
+    "rowBy": "lot",
+    "colBy": "device",
+    "barStat": "mean",
+    "barStack": "group",
+    "boxConnect": "off",
+    "axisLabels": "",
+    "ticks": "5",
+    "minorTicks": "2"
+  }
+}

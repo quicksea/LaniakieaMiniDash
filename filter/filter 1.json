@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "filters": {
+    "filterGroups": [
+      {
+        "field": "process",
+        "type": "categorical",
+        "values": [
+          "Alpha",
+          "Beta"
+        ],
+        "min": null,
+        "max": null
+      },
+      {
+        "field": "wafer",
+        "type": "categorical",
+        "values": [
+          "W01",
+          "W02",
+          "W03",
+          "W04",
+          "W05",
+          "W06",
+          "W07",
+          "W08",
+          "W09",
+          "W10",
+          "W11",
+          "W12",
+          "W13",
+          "W14",
+          "W16",
+          "W17",
+          "W18",
+          "W19",
+          "W20"
+        ],
+        "min": null,
+        "max": null
+      },
+      {
+        "field": "vt_v",
+        "type": "numeric",
+        "values": [],
+        "min": 0,
+        "max": 1
+      }
+    ],
+    "xMin": null,
+    "xMax": null,
+    "yMin": null,
+    "yMax": null
+  }
+}
